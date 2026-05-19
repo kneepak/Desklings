@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Pet</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="bubble" aria-live="polite"></div>
+    <button id="pet" aria-label="AI 열기" title="클릭해서 열기, 드래그해서 던지기">
+      <span id="doll" aria-hidden="true">
+        <span class="pixel arm left"></span>
+        <span class="pixel arm right"></span>
+        <span class="pixel leg left"></span>
+        <span class="pixel leg right"></span>
+        <span id="face">
+          <span class="eye left"></span>
+          <span class="eye right"></span>
+        </span>
+        <img id="logo" alt="" />
+        <span id="desk"></span>
+      </span>
+      <span id="prop" aria-hidden="true"></span>
+    </button>
+    <script src="./pet.js"></script>
+  </body>
+</html>

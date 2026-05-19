@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Desk Bots</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <h1 id="titleText">AI Desk Bots</h1>
+          <p id="subtitleText"></p>
+        </div>
+        <button id="toggleOverlay" class="iconButton" title="모든 봇 보이기 또는 숨기기">모든 봇 숨기기</button>
+      </header>
+
+      <section class="toolbar">
+        <button id="allOn">모두 보이기</button>
+        <button id="allOff">모두 숨기기</button>
+        <button id="resetPets">위치 정리</button>
+      </section>
+
+      <section class="photoSection">
+        <div>
+          <h2 id="photoTitle">사진 봇 추가</h2>
+          <p id="photoText">원하는 이미지를 골라 새 데스크 봇으로 추가합니다.</p>
+        </div>
+        <button id="addCustomPet">사진 선택</button>
+        <div id="customPetList" class="photoList"></div>
+      </section>
+
+      <section class="settings">
+        <h2 id="settingsTitle">설정</h2>
+        <label class="settingRow">
+          <span id="languageLabel">언어</span>
+          <select id="language">
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="settingRow">
+          <span id="autoStartLabel">Windows 시작 시 자동 실행</span>
+          <input id="autoStart" type="checkbox" />
+        </label>
+        <label class="settingRow">
+          <span id="speechLabel">말풍선</span>
+          <input id="speechEnabled" type="checkbox" />
+        </label>
+        <label class="settingRow">
+          <span id="interactionLabel">마우스로 잡기</span>
+          <input id="interactionEnabled" type="checkbox" />
+        </label>
+        <label class="settingRow">
+          <span id="limbsLabel">팔다리 표시</span>
+          <input id="limbsEnabled" type="checkbox" />
+        </label>
+        <label class="settingRow">
+          <span id="quietLabel">방해 금지 모드</span>
+          <input id="quietMode" type="checkbox" />
+        </label>
+        <label class="settingRow">
+          <span id="hideGamesLabel">게임/전체화면에서 자동 숨김</span>
+          <input id="hideOnGames" type="checkbox" />
+        </label>
+        <label class="settingRow">
+          <span id="performanceLabel">저전력 모드</span>
+          <input id="performanceMode" type="checkbox" />
+        </label>
+        <label class="settingRow rangeRow">
+          <span id="scaleLabel">봇 크기</span>
+          <input id="petScale" type="range" min="0.75" max="1.7" step="0.05" />
+          <output id="petScaleValue"></output>
+        </label>
+        <label class="settingRow rangeRow">
+          <span id="opacityLabel">투명도</span>
+          <input id="opacity" type="range" min="0.35" max="1" step="0.05" />
+          <output id="opacityValue"></output>
+        </label>
+        <label class="settingRow rangeRow">
+          <span id="throwLabel">던지는 힘</span>
+          <input id="throwPower" type="range" min="0.55" max="1.8" step="0.05" />
+          <output id="throwPowerValue"></output>
+        </label>
+        <label class="settingBlock">
+          <span id="customPhrasesLabel">공통 커스텀 말</span>
+          <textarea id="customPhrases" rows="5" placeholder="한 줄에 하나씩 입력"></textarea>
+        </label>
+      </section>
+
+      <section>
+        <h2 id="petsTitle">봇 목록</h2>
+        <div id="petList" class="list"></div>
+      </section>
+
+      <section>
+        <h2 id="actionsTitle">AI 바로 열기</h2>
+        <div id="actionList" class="list"></div>
+      </section>
+    </main>
+    <script src="./controls.js"></script>
+  </body>
+</html>

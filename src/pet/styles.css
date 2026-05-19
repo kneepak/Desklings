@@ -1,0 +1,883 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+
+html {
+  --pet-scale: 1;
+  --roll: 0deg;
+  --motion-speed: 0;
+  --pixel: calc(4px * var(--pet-scale));
+  --pet-accent: #c87556;
+  --eye-color: #181818;
+}
+
+body {
+  display: grid;
+  place-items: end center;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+#bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(78px * var(--pet-scale));
+  z-index: 20;
+  width: max-content;
+  min-width: calc(48px * var(--pet-scale));
+  max-width: calc(170px * var(--pet-scale));
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: rgba(34, 36, 42, 0.94);
+  color: #fff;
+  font-size: calc(12px * var(--pet-scale));
+  font-weight: 800;
+  line-height: 1.18;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px) scale(0.96);
+  transition: opacity 120ms ease, transform 120ms ease;
+  pointer-events: none;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+#bubble.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+body.muted #bubble {
+  display: none;
+}
+
+#pet {
+  position: relative;
+  width: calc(58px * var(--pet-scale));
+  height: calc(58px * var(--pet-scale));
+  margin-bottom: calc(7px * var(--pet-scale));
+  border: 0;
+  border-radius: calc(8px * var(--pet-scale));
+  background: rgba(255, 255, 255, 0.18);
+  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, 0.28));
+  display: grid;
+  place-items: center;
+  padding: calc(4px * var(--pet-scale));
+  cursor: grab;
+  touch-action: none;
+}
+
+#pet:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#pet:active {
+  cursor: grabbing;
+  transform: scale(0.94);
+}
+
+#doll {
+  position: absolute;
+  inset: calc(4px * var(--pet-scale));
+  display: grid;
+  place-items: center;
+  transform: rotate(var(--roll));
+  transform-origin: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#logo {
+  width: calc(48px * var(--pet-scale));
+  height: calc(48px * var(--pet-scale));
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+}
+
+body.custom-image #logo {
+  width: calc(48px * var(--pet-scale));
+  height: calc(48px * var(--pet-scale));
+  border-radius: calc(7px * var(--pet-scale));
+}
+
+.pixel {
+  position: absolute;
+  display: block;
+  background: var(--pet-accent);
+  image-rendering: pixelated;
+  z-index: 6;
+}
+
+body.no-limbs .pixel {
+  display: none;
+}
+
+body.variant-no-limbs .pixel {
+  display: none;
+}
+
+.arm {
+  width: calc(8px * var(--pet-scale));
+  height: calc(7px * var(--pet-scale));
+  top: calc(28px * var(--pet-scale));
+}
+
+.arm.left {
+  left: calc(-4px * var(--pet-scale));
+}
+
+.arm.right {
+  right: calc(-4px * var(--pet-scale));
+}
+
+.leg {
+  width: calc(6px * var(--pet-scale));
+  height: calc(8px * var(--pet-scale));
+  bottom: calc(-5px * var(--pet-scale));
+}
+
+.leg.left {
+  left: calc(18px * var(--pet-scale));
+}
+
+.leg.right {
+  right: calc(18px * var(--pet-scale));
+}
+
+#face {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.eye {
+  position: absolute;
+  top: calc(22px * var(--pet-scale));
+  width: calc(6px * var(--pet-scale));
+  height: calc(9px * var(--pet-scale));
+  background: var(--eye-color);
+  border-radius: calc(2px * var(--pet-scale));
+  box-shadow:
+    0 0 0 calc(1px * var(--pet-scale)) rgba(255, 255, 255, 0.86),
+    0 calc(1px * var(--pet-scale)) calc(2px * var(--pet-scale)) rgba(0, 0, 0, 0.36);
+}
+
+body.no-eyes #face {
+  display: none;
+}
+
+.eye.left {
+  left: calc(17px * var(--pet-scale));
+}
+
+.eye.right {
+  right: calc(17px * var(--pet-scale));
+}
+
+#desk {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-11px * var(--pet-scale));
+  width: calc(54px * var(--pet-scale));
+  height: calc(20px * var(--pet-scale));
+  display: none;
+  transform: translateX(-50%);
+  background: #b9bec4;
+  border-radius: 2px;
+  z-index: 8;
+}
+
+#desk::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(4px * var(--pet-scale));
+  width: calc(8px * var(--pet-scale));
+  height: calc(8px * var(--pet-scale));
+  transform: translateX(-50%);
+  background: #343942;
+  clip-path: polygon(20% 0, 80% 0, 80% 35%, 100% 35%, 100% 100%, 20% 100%, 20% 65%, 0 65%, 0 0);
+}
+
+#desk::before {
+  content: "";
+  position: absolute;
+  left: calc(8px * var(--pet-scale));
+  top: calc(5px * var(--pet-scale));
+  width: calc(38px * var(--pet-scale));
+  height: calc(2px * var(--pet-scale));
+  background: repeating-linear-gradient(
+    90deg,
+    #717984 0,
+    #717984 calc(3px * var(--pet-scale)),
+    transparent calc(3px * var(--pet-scale)),
+    transparent calc(6px * var(--pet-scale))
+  );
+  opacity: 0.8;
+}
+
+#prop {
+  position: absolute;
+  right: calc(-22px * var(--pet-scale));
+  top: calc(3px * var(--pet-scale));
+  width: calc(25px * var(--pet-scale));
+  height: calc(22px * var(--pet-scale));
+  display: none;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  z-index: 12;
+  pointer-events: none;
+}
+
+body.grok #pet {
+  background: rgba(0, 0, 0, 0.88);
+}
+
+#pet.talk {
+  animation: talk 420ms ease-in-out infinite;
+}
+
+#pet.work,
+#pet.state-focus,
+#pet.state-desk,
+#pet.state-typing {
+  animation: work 520ms steps(2, end) infinite;
+}
+
+#pet.moving .leg.left {
+  animation: leg-left 320ms linear infinite;
+}
+
+#pet.moving .leg.right {
+  animation: leg-right 320ms linear infinite;
+}
+
+#pet.moving .arm.left {
+  animation: arm-left 420ms ease-in-out infinite;
+}
+
+#pet.moving .arm.right {
+  animation: arm-right 420ms ease-in-out infinite;
+}
+
+#pet.surprise,
+#pet.state-shock {
+  animation: surprise 320ms ease-out;
+}
+
+#pet.state-focus #desk,
+#pet.state-desk #desk,
+#pet.state-typing #desk {
+  display: block;
+}
+
+#pet.state-typing .arm.left {
+  animation: type-left 180ms steps(2, end) infinite;
+}
+
+#pet.state-typing .arm.right {
+  animation: type-right 180ms steps(2, end) infinite;
+}
+
+#pet.state-focus .arm.left,
+#pet.state-focus .arm.right {
+  animation: work-arms 520ms steps(2, end) infinite;
+}
+
+#pet.state-desk .arm.left,
+#pet.state-desk .arm.right {
+  top: calc(34px * var(--pet-scale));
+  animation: desk-arms 900ms ease-in-out infinite;
+}
+
+#pet.state-desk .leg.left,
+#pet.state-desk .leg.right {
+  bottom: calc(-1px * var(--pet-scale));
+  height: calc(5px * var(--pet-scale));
+}
+
+#pet.state-desk #logo {
+  transform: translateY(calc(-4px * var(--pet-scale)));
+}
+
+#pet.state-focus #desk::before,
+#pet.state-desk #desk::before,
+#pet.state-typing #desk::before {
+  animation: keyboard-blink 360ms steps(2, end) infinite;
+}
+
+#pet.state-sleep #logo {
+  opacity: 0.62;
+  filter: grayscale(0.35);
+}
+
+#pet.state-tired #logo {
+  opacity: 0.78;
+  filter: saturate(0.65);
+}
+
+#pet.state-sleep .eye {
+  height: calc(2px * var(--pet-scale));
+  top: calc(28px * var(--pet-scale));
+}
+
+#pet.state-tired .eye {
+  height: calc(3px * var(--pet-scale));
+  top: calc(27px * var(--pet-scale));
+  transform: rotate(-8deg);
+}
+
+#pet.state-shock .eye {
+  width: calc(7px * var(--pet-scale));
+  height: calc(9px * var(--pet-scale));
+  border-radius: 50%;
+}
+
+#pet.state-panic .eye {
+  width: calc(8px * var(--pet-scale));
+  height: calc(10px * var(--pet-scale));
+  border-radius: 50%;
+  animation: panic-eyes 160ms steps(2, end) infinite;
+}
+
+#pet.state-curious .eye.left {
+  top: calc(21px * var(--pet-scale));
+}
+
+#pet.state-curious .eye.right {
+  top: calc(27px * var(--pet-scale));
+}
+
+#pet.state-happy .eye {
+  width: calc(9px * var(--pet-scale));
+  height: calc(5px * var(--pet-scale));
+  border-radius: 0 0 9px 9px;
+  background: transparent;
+  border-bottom: calc(3px * var(--pet-scale)) solid var(--eye-color);
+}
+
+#pet.state-proud .eye {
+  width: calc(9px * var(--pet-scale));
+  height: calc(3px * var(--pet-scale));
+  transform: rotate(-12deg);
+}
+
+#pet.state-proud .eye.right {
+  transform: rotate(12deg);
+}
+
+#pet.state-heart .eye {
+  width: calc(8px * var(--pet-scale));
+  height: calc(8px * var(--pet-scale));
+  background: #e14b5c;
+  transform: rotate(45deg);
+}
+
+#pet.state-heart .eye::before,
+#pet.state-heart .eye::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: inherit;
+}
+
+#pet.state-heart .eye::before {
+  left: -50%;
+}
+
+#pet.state-heart .eye::after {
+  top: -50%;
+}
+
+#pet.state-wave .arm.right {
+  transform-origin: left center;
+  animation: arm-wave 420ms ease-in-out infinite;
+}
+
+#pet.state-happy .arm.left,
+#pet.state-happy .arm.right {
+  animation: happy-arms 480ms ease-in-out infinite;
+}
+
+#pet.state-panic .arm.left,
+#pet.state-panic .arm.right {
+  animation: panic-arms 160ms steps(2, end) infinite;
+}
+
+#pet.state-coffee #prop {
+  display: block;
+  right: calc(-7px * var(--pet-scale));
+  top: calc(17px * var(--pet-scale));
+  animation: coffee-cup 960ms ease-in-out infinite;
+}
+
+#pet.state-coffee #prop::before {
+  content: "";
+  position: absolute;
+  left: calc(3px * var(--pet-scale));
+  top: calc(8px * var(--pet-scale));
+  width: calc(15px * var(--pet-scale));
+  height: calc(11px * var(--pet-scale));
+  border-radius: calc(2px * var(--pet-scale)) calc(2px * var(--pet-scale)) calc(5px * var(--pet-scale)) calc(5px * var(--pet-scale));
+  background: #f7f0df;
+  border: calc(2px * var(--pet-scale)) solid #3e2d21;
+  box-sizing: border-box;
+}
+
+#pet.state-coffee #prop::after {
+  content: "";
+  position: absolute;
+  left: calc(16px * var(--pet-scale));
+  top: calc(10px * var(--pet-scale));
+  width: calc(6px * var(--pet-scale));
+  height: calc(7px * var(--pet-scale));
+  border: calc(2px * var(--pet-scale)) solid #3e2d21;
+  border-left: 0;
+  border-radius: 0 calc(6px * var(--pet-scale)) calc(6px * var(--pet-scale)) 0;
+}
+
+#pet.state-coffee .arm.right {
+  transform-origin: left center;
+  animation: sip-arm 960ms ease-in-out infinite;
+}
+
+#pet.state-coffee .arm.left {
+  animation: hold-balance 960ms ease-in-out infinite;
+}
+
+#pet.state-sleep #prop {
+  display: block;
+  animation: sleep-float 1200ms ease-in-out infinite;
+}
+
+#pet.state-sleep #prop::before,
+#pet.state-tired #prop::before {
+  content: "Z";
+  position: absolute;
+  left: calc(5px * var(--pet-scale));
+  top: calc(1px * var(--pet-scale));
+  color: #5a66ff;
+  font-size: calc(18px * var(--pet-scale));
+  font-weight: 900;
+}
+
+#pet.state-stretch .arm.left,
+#pet.state-stretch .arm.right {
+  top: calc(18px * var(--pet-scale));
+  animation: stretch-arms 900ms ease-in-out infinite;
+}
+
+#pet.state-stretch .leg.left,
+#pet.state-stretch .leg.right {
+  animation: stretch-legs 900ms ease-in-out infinite;
+}
+
+#pet.state-stretch #logo {
+  animation: stretch-body 900ms ease-in-out infinite;
+}
+
+#pet.state-scan #face::after {
+  content: "";
+  position: absolute;
+  left: calc(9px * var(--pet-scale));
+  right: calc(9px * var(--pet-scale));
+  top: calc(18px * var(--pet-scale));
+  height: calc(2px * var(--pet-scale));
+  background: rgba(78, 211, 255, 0.85);
+  box-shadow: 0 0 calc(7px * var(--pet-scale)) rgba(78, 211, 255, 0.85);
+  animation: scan-line 900ms ease-in-out infinite;
+}
+
+#pet.state-scan .eye {
+  animation: scan-eyes 900ms ease-in-out infinite;
+}
+
+#pet.state-dizzy #logo {
+  animation: dizzy-body 560ms ease-in-out infinite;
+}
+
+#pet.state-dizzy .eye {
+  border-radius: 50%;
+  animation: dizzy-eyes 420ms linear infinite;
+}
+
+#pet.state-bounce {
+  animation: bounce-body 720ms cubic-bezier(0.25, 1.4, 0.45, 1) infinite;
+}
+
+#pet.state-bounce .leg.left,
+#pet.state-bounce .leg.right {
+  animation: bounce-legs 720ms ease-in-out infinite;
+}
+
+#pet.state-lean #doll {
+  animation: lean-doll 1200ms ease-in-out infinite;
+}
+
+#pet.state-think #prop {
+  display: block;
+  right: calc(-8px * var(--pet-scale));
+  top: calc(2px * var(--pet-scale));
+  animation: think-dot 1100ms ease-in-out infinite;
+}
+
+#pet.state-think #prop::before {
+  content: "";
+  position: absolute;
+  left: calc(8px * var(--pet-scale));
+  top: calc(8px * var(--pet-scale));
+  width: calc(7px * var(--pet-scale));
+  height: calc(7px * var(--pet-scale));
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    calc(9px * var(--pet-scale)) calc(-5px * var(--pet-scale)) 0 rgba(255, 255, 255, 0.82),
+    calc(17px * var(--pet-scale)) calc(-12px * var(--pet-scale)) 0 rgba(255, 255, 255, 0.64),
+    0 calc(3px * var(--pet-scale)) calc(8px * var(--pet-scale)) rgba(0, 0, 0, 0.18);
+}
+
+#pet.state-celebrate .arm.left,
+#pet.state-celebrate .arm.right {
+  top: calc(16px * var(--pet-scale));
+  animation: celebrate-arms 420ms ease-in-out infinite;
+}
+
+#pet.state-celebrate #logo {
+  animation: celebrate-logo 640ms ease-in-out infinite;
+}
+
+#pet.state-glitch #logo {
+  animation: glitch-logo 300ms steps(2, end) infinite;
+  filter: drop-shadow(calc(2px * var(--pet-scale)) 0 #4ed3ff) drop-shadow(calc(-2px * var(--pet-scale)) 0 #ff4b6e);
+}
+
+#pet.state-look .eye.left,
+#pet.state-look .eye.right {
+  animation: look-eyes 1100ms ease-in-out infinite;
+}
+
+#pet.state-nod #doll {
+  animation: nod-doll 900ms ease-in-out infinite;
+}
+
+#pet.state-sparkle #prop {
+  display: block;
+  right: calc(-8px * var(--pet-scale));
+  top: calc(5px * var(--pet-scale));
+  animation: sparkle-float 1000ms ease-in-out infinite;
+}
+
+#pet.state-sparkle #prop::before,
+#pet.state-sparkle #prop::after {
+  content: "";
+  position: absolute;
+  background: #ffd84d;
+  box-shadow: 0 0 calc(8px * var(--pet-scale)) rgba(255, 216, 77, 0.8);
+}
+
+#pet.state-sparkle #prop::before {
+  left: calc(9px * var(--pet-scale));
+  top: calc(3px * var(--pet-scale));
+  width: calc(4px * var(--pet-scale));
+  height: calc(16px * var(--pet-scale));
+}
+
+#pet.state-sparkle #prop::after {
+  left: calc(3px * var(--pet-scale));
+  top: calc(9px * var(--pet-scale));
+  width: calc(16px * var(--pet-scale));
+  height: calc(4px * var(--pet-scale));
+}
+
+#pet.state-shiver #doll {
+  animation: shiver-doll 120ms linear infinite;
+}
+
+#pet.state-spin #doll {
+  animation: spin-doll 760ms ease-in-out infinite;
+}
+
+@keyframes talk {
+  50% {
+    transform: translateY(-2px) scale(1.03);
+  }
+}
+
+@keyframes work {
+  50% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes surprise {
+  35% {
+    transform: translateY(-6px) scale(1.13);
+  }
+}
+
+@keyframes arm-wave {
+  50% {
+    transform: rotate(-22deg) translateY(-3px);
+  }
+}
+
+@keyframes leg-left {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(4px * var(--pet-scale)));
+  }
+}
+
+@keyframes leg-right {
+  0%,
+  100% {
+    transform: translateY(calc(4px * var(--pet-scale)));
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes arm-left {
+  0%,
+  100% {
+    transform: translateY(calc(2px * var(--pet-scale)));
+  }
+  50% {
+    transform: translateY(calc(-3px * var(--pet-scale)));
+  }
+}
+
+@keyframes arm-right {
+  0%,
+  100% {
+    transform: translateY(calc(-3px * var(--pet-scale)));
+  }
+  50% {
+    transform: translateY(calc(2px * var(--pet-scale)));
+  }
+}
+
+@keyframes type-left {
+  50% {
+    transform: translateY(calc(7px * var(--pet-scale))) translateX(calc(5px * var(--pet-scale)));
+  }
+}
+
+@keyframes type-right {
+  50% {
+    transform: translateY(calc(7px * var(--pet-scale))) translateX(calc(-5px * var(--pet-scale)));
+  }
+}
+
+@keyframes work-arms {
+  50% {
+    transform: translateY(calc(5px * var(--pet-scale)));
+  }
+}
+
+@keyframes desk-arms {
+  50% {
+    transform: translateY(calc(3px * var(--pet-scale))) translateX(calc(1px * var(--pet-scale)));
+  }
+}
+
+@keyframes keyboard-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes coffee-cup {
+  50% {
+    transform: translateY(calc(-4px * var(--pet-scale))) translateX(calc(-4px * var(--pet-scale))) rotate(-8deg);
+  }
+}
+
+@keyframes sip-arm {
+  50% {
+    transform: translateY(calc(-4px * var(--pet-scale))) translateX(calc(2px * var(--pet-scale))) rotate(-24deg);
+  }
+}
+
+@keyframes hold-balance {
+  50% {
+    transform: translateY(calc(-2px * var(--pet-scale))) rotate(8deg);
+  }
+}
+
+@keyframes sleep-float {
+  50% {
+    transform: translateY(-7px);
+    opacity: 0.55;
+  }
+}
+
+@keyframes happy-arms {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes panic-arms {
+  50% {
+    transform: translateY(-5px) rotate(12deg);
+  }
+}
+
+@keyframes panic-eyes {
+  50% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes stretch-arms {
+  50% {
+    transform: translateY(calc(-7px * var(--pet-scale))) rotate(-12deg);
+  }
+}
+
+@keyframes stretch-legs {
+  50% {
+    transform: translateY(calc(3px * var(--pet-scale)));
+  }
+}
+
+@keyframes stretch-body {
+  50% {
+    transform: scaleY(0.9) translateY(calc(3px * var(--pet-scale)));
+  }
+}
+
+@keyframes scan-line {
+  50% {
+    top: calc(35px * var(--pet-scale));
+  }
+}
+
+@keyframes scan-eyes {
+  50% {
+    background: #4ed3ff;
+  }
+}
+
+@keyframes dizzy-body {
+  25% {
+    transform: rotate(-7deg) translateX(calc(-2px * var(--pet-scale)));
+  }
+  75% {
+    transform: rotate(7deg) translateX(calc(2px * var(--pet-scale)));
+  }
+}
+
+@keyframes dizzy-eyes {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bounce-body {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  45% {
+    transform: translateY(calc(-8px * var(--pet-scale))) scale(0.96, 1.04);
+  }
+  70% {
+    transform: translateY(calc(2px * var(--pet-scale))) scale(1.05, 0.94);
+  }
+}
+
+@keyframes bounce-legs {
+  50% {
+    transform: translateY(calc(5px * var(--pet-scale)));
+  }
+}
+
+@keyframes lean-doll {
+  0%,
+  100% {
+    transform: rotate(calc(var(--roll) - 8deg));
+  }
+  50% {
+    transform: rotate(calc(var(--roll) + 8deg));
+  }
+}
+
+@keyframes think-dot {
+  50% {
+    transform: translateY(calc(-3px * var(--pet-scale)));
+    opacity: 0.72;
+  }
+}
+
+@keyframes celebrate-arms {
+  50% {
+    transform: translateY(calc(-8px * var(--pet-scale))) rotate(18deg);
+  }
+}
+
+@keyframes celebrate-logo {
+  50% {
+    transform: translateY(calc(-3px * var(--pet-scale))) rotate(5deg);
+  }
+}
+
+@keyframes glitch-logo {
+  50% {
+    transform: translateX(calc(2px * var(--pet-scale))) skewX(-5deg);
+  }
+}
+
+@keyframes look-eyes {
+  0%,
+  100% {
+    transform: translateX(calc(-2px * var(--pet-scale)));
+  }
+  50% {
+    transform: translateX(calc(3px * var(--pet-scale)));
+  }
+}
+
+@keyframes nod-doll {
+  0%,
+  100% {
+    transform: rotate(var(--roll)) translateY(0);
+  }
+  45% {
+    transform: rotate(var(--roll)) translateY(calc(4px * var(--pet-scale))) scaleY(0.95);
+  }
+}
+
+@keyframes sparkle-float {
+  50% {
+    transform: translateY(calc(-4px * var(--pet-scale))) rotate(45deg);
+  }
+}
+
+@keyframes shiver-doll {
+  50% {
+    transform: rotate(var(--roll)) translateX(calc(2px * var(--pet-scale)));
+  }
+}
+
+@keyframes spin-doll {
+  100% {
+    transform: rotate(calc(var(--roll) + 360deg));
+  }
+}

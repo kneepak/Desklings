@@ -1,0 +1,17 @@
+node_modules/
+release/
+.video-frames/
+
+*.log
+*.tmp
+*.map
+
+dist/
+out/
+build/
+
+.env
+.env.*
+
+Thumbs.db
+Desktop.ini
