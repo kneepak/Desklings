@@ -11,7 +11,7 @@ Desklings puts small AI-themed bots on your desktop. You can grab them, throw th
 - AI app launch shortcuts from bot menus
 - Cute Korean and English speech bubbles
 - Phrase presets: Cute, Calm, Spicy, Dev
-- Custom photo bots
+- Custom image, GIF, and short video bots
 - Control panel for bot visibility, scale, opacity, mouse interaction, limbs, and low-power mode
 - Do Not Disturb and game/fullscreen auto-hide options
 - Windows installer and portable builds
@@ -33,6 +33,11 @@ Build Windows release artifacts:
 ```powershell
 npm run dist
 ```
+
+## Media limits
+
+- GIF: up to 15MB
+- Video: MP4/WebM/MOV, up to 8 seconds and 40MB
 
 ## Status
 

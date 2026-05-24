@@ -14,6 +14,7 @@ let lastContextMenuAt = 0;
 
 const pet = document.getElementById("pet");
 const logo = document.getElementById("logo");
+const logoVideo = document.getElementById("logoVideo");
 const bubble = document.getElementById("bubble");
 const prop = document.getElementById("prop");
 
@@ -75,6 +76,11 @@ function activeLines(kind) {
 
 function logoSrc(id) {
   return window.deskPets?.assetLogos?.[id] || "";
+}
+
+function mediaKindFromSource(src = "") {
+  const clean = String(src).split("?")[0].toLowerCase();
+  return /\.(mp4|webm|mov)$/.test(clean) ? "video" : "image";
 }
 
 function payload(event) {
@@ -236,9 +242,21 @@ window.deskPets.onPetConfig((config) => {
   document.body.classList.toggle("pinned", Boolean(config.pinned));
   document.body.classList.toggle("sleeping", Boolean(config.sleeping));
   pet.setAttribute("aria-label", `${config.label} 열기`);
-  logo.onload = isCustomImage ? applyCustomImageAccent : null;
-  logo.src = logoSource || logoSrc(visualId);
-  if (isCustomImage && logo.complete) applyCustomImageAccent();
+  const isVideo = (config.mediaKind || mediaKindFromSource(logoSource)) === "video";
+  document.body.classList.toggle("custom-video", isVideo);
+  logo.hidden = isVideo;
+  logoVideo.hidden = !isVideo;
+  logo.onload = isCustomImage && !isVideo ? applyCustomImageAccent : null;
+  if (isVideo) {
+    logo.removeAttribute("src");
+    if (logoVideo.src !== logoSource) logoVideo.src = logoSource || "";
+    logoVideo.play().catch(() => {});
+  } else {
+    logoVideo.pause();
+    logoVideo.removeAttribute("src");
+    logo.src = logoSource || logoSrc(visualId);
+    if (isCustomImage && logo.complete) applyCustomImageAccent();
+  }
   if (config.sleeping) setVisualState("sleep");
 
   if (!document.body.dataset.ready) {

@@ -15,6 +15,7 @@ const state = {
   performanceMode: true,
   customPhrases: [],
   logoMap: {},
+  mediaKindMap: {},
   overlayEnabled: true
 };
 
@@ -58,8 +59,8 @@ const copy = {
   ko: {
     title: "AI Desk Bots",
     settings: "설정",
-    photoTitle: "사진 봇 추가",
-    photoText: "원하는 이미지를 골라 새 데스크 봇으로 추가합니다.",
+    photoTitle: "미디어 봇 추가",
+    photoText: "이미지, GIF, 8초 이하 영상을 새 데스크 봇으로 추가합니다.",
     pets: "봇 목록",
     actions: "AI 바로 열기",
     hide: "모든 봇 숨기기",
@@ -72,8 +73,8 @@ const copy = {
     run: "열기",
     remove: "삭제",
     rename: "이름 변경",
-    replaceImage: "사진 변경",
-    addCustomPet: "사진 선택",
+    replaceImage: "미디어 변경",
+    addCustomPet: "미디어 선택",
     language: "언어",
     speech: "말풍선",
     autoStart: "Windows 시작 시 자동 실행",
@@ -91,8 +92,8 @@ const copy = {
   en: {
     title: "AI Desk Bots",
     settings: "Settings",
-    photoTitle: "Add Photo Bot",
-    photoText: "Choose an image and turn it into a new desktop bot.",
+    photoTitle: "Add Media Bot",
+    photoText: "Choose an image, GIF, or video up to 8 seconds.",
     pets: "Bots",
     actions: "Open AI Apps",
     hide: "Hide all bots",
@@ -105,8 +106,8 @@ const copy = {
     run: "Open",
     remove: "Delete",
     rename: "Rename",
-    replaceImage: "Change image",
-    addCustomPet: "Choose image",
+    replaceImage: "Change media",
+    addCustomPet: "Choose media",
     language: "Language",
     speech: "Speech bubbles",
     autoStart: "Run at Windows startup",
@@ -129,6 +130,10 @@ function text() {
 
 function logoSrc(id) {
   return state.logoMap?.[id] || window.deskPets?.assetLogos?.[id] || "";
+}
+
+function mediaKindFor(id) {
+  return state.mediaKindMap?.[id] || "image";
 }
 
 function percent(value) {
@@ -211,11 +216,20 @@ function renderSettings() {
 }
 
 function makeLogo(id) {
-  const image = document.createElement("img");
-  image.className = id === "grok" ? "logo grokLogo" : "logo";
-  image.src = logoSrc(id);
-  image.alt = "";
-  return image;
+  const src = logoSrc(id);
+  const element = mediaKindFor(id) === "video" ? document.createElement("video") : document.createElement("img");
+  element.className = id === "grok" ? "logo grokLogo" : "logo";
+  if (element.tagName === "VIDEO") {
+    element.src = src;
+    element.muted = true;
+    element.loop = true;
+    element.playsInline = true;
+    element.autoplay = true;
+  } else {
+    element.src = src;
+    element.alt = "";
+  }
+  return element;
 }
 
 function renderPets() {
@@ -368,6 +382,7 @@ window.deskPets.onConfig((config) => {
   state.performanceMode = config.performanceMode !== false;
   state.customPhrases = config.customPhrases || [];
   state.logoMap = config.logoMap || {};
+  state.mediaKindMap = config.mediaKindMap || {};
   state.overlayEnabled = Boolean(config.overlayEnabled);
   const labels = text();
   toggleOverlay.textContent = config.overlayEnabled ? labels.hide : labels.show;

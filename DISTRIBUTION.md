@@ -12,8 +12,8 @@
 - Run `npm run check`.
 - Run `npm run dist`.
 - Current expected Windows artifacts:
-  - `release/AI Desk Bots-0.1.1-Setup-x64.exe`
-  - `release/AI Desk Bots-0.1.1-Portable-x64.exe`
+  - `release/AI Desk Bots-0.1.2-Setup-x64.exe`
+  - `release/AI Desk Bots-0.1.2-Portable-x64.exe`
 - Test the generated installer and portable build on a clean Windows user profile.
 - Confirm first launch shows only ChatGPT, Claude, and Gemini.
 - Confirm `Mouse grab` can be turned off and clicks pass through.

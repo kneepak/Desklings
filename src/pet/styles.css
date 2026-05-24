@@ -93,7 +93,8 @@ body.muted #bubble {
   pointer-events: none;
 }
 
-#logo {
+#logo,
+#logoVideo {
   width: calc(48px * var(--pet-scale));
   height: calc(48px * var(--pet-scale));
   object-fit: contain;
@@ -101,10 +102,22 @@ body.muted #bubble {
   z-index: 3;
 }
 
-body.custom-image #logo {
+body.custom-image #logo,
+body.custom-video #logoVideo {
   width: calc(48px * var(--pet-scale));
   height: calc(48px * var(--pet-scale));
   border-radius: calc(7px * var(--pet-scale));
+}
+
+#logoVideo {
+  display: block;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#logo[hidden],
+#logoVideo[hidden] {
+  display: none;
 }
 
 .pixel {
@@ -305,7 +318,8 @@ body.grok #pet {
   height: calc(5px * var(--pet-scale));
 }
 
-#pet.state-desk #logo {
+#pet.state-desk #logo,
+#pet.state-desk #logoVideo {
   transform: translateY(calc(-4px * var(--pet-scale)));
 }
 
@@ -315,12 +329,14 @@ body.grok #pet {
   animation: keyboard-blink 360ms steps(2, end) infinite;
 }
 
-#pet.state-sleep #logo {
+#pet.state-sleep #logo,
+#pet.state-sleep #logoVideo {
   opacity: 0.62;
   filter: grayscale(0.35);
 }
 
-#pet.state-tired #logo {
+#pet.state-tired #logo,
+#pet.state-tired #logoVideo {
   opacity: 0.78;
   filter: saturate(0.65);
 }
@@ -483,7 +499,8 @@ body.grok #pet {
   animation: stretch-legs 900ms ease-in-out infinite;
 }
 
-#pet.state-stretch #logo {
+#pet.state-stretch #logo,
+#pet.state-stretch #logoVideo {
   animation: stretch-body 900ms ease-in-out infinite;
 }
 
@@ -503,7 +520,8 @@ body.grok #pet {
   animation: scan-eyes 900ms ease-in-out infinite;
 }
 
-#pet.state-dizzy #logo {
+#pet.state-dizzy #logo,
+#pet.state-dizzy #logoVideo {
   animation: dizzy-body 560ms ease-in-out infinite;
 }
 
@@ -553,11 +571,13 @@ body.grok #pet {
   animation: celebrate-arms 420ms ease-in-out infinite;
 }
 
-#pet.state-celebrate #logo {
+#pet.state-celebrate #logo,
+#pet.state-celebrate #logoVideo {
   animation: celebrate-logo 640ms ease-in-out infinite;
 }
 
-#pet.state-glitch #logo {
+#pet.state-glitch #logo,
+#pet.state-glitch #logoVideo {
   animation: glitch-logo 300ms steps(2, end) infinite;
   filter: drop-shadow(calc(2px * var(--pet-scale)) 0 #4ed3ff) drop-shadow(calc(-2px * var(--pet-scale)) 0 #ff4b6e);
 }

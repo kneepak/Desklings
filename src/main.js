@@ -20,6 +20,11 @@ const initiallyEnabled = new Set(["chatgpt", "gemini", "claude"]);
 const baseWindow = { width: 220, height: 132 };
 const physicsIntervalMs = 24;
 const motionSendIntervalMs = 64;
+const customMediaExtensions = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".mp4", ".webm", ".mov"]);
+const videoExtensions = new Set([".mp4", ".webm", ".mov"]);
+const maxGifBytes = 15 * 1024 * 1024;
+const maxVideoBytes = 40 * 1024 * 1024;
+const maxVideoDurationSeconds = 8;
 
 const petDefs = [
   { id: "chatgpt", label: "ChatGPT", launch: "https://chatgpt.com", appUris: ["chatgpt://"], accent: "#18a67a", personality: "창의력 충전과 답변 생성 담당" },
@@ -207,6 +212,16 @@ function fileUrl(filePath) {
   return pathToFileURL(filePath).href;
 }
 
+function mediaKindFromPath(filePath) {
+  const extension = path.extname(filePath || "").toLowerCase();
+  return videoExtensions.has(extension) ? "video" : "image";
+}
+
+function mediaKindFor(id) {
+  const customPath = settings.customLogos?.[id];
+  return customPath ? mediaKindFromPath(customPath) : "image";
+}
+
 function logoFor(id) {
   if (settings.customLogos[id] && fs.existsSync(settings.customLogos[id])) return fileUrl(settings.customLogos[id]);
   return defaultLogoMap[id] || "";
@@ -220,8 +235,83 @@ function logoMap() {
   return result;
 }
 
+function mediaKindMap() {
+  const result = {};
+  for (const id of Object.keys(settings.customLogos || {})) {
+    if (fs.existsSync(settings.customLogos[id])) result[id] = mediaKindFromPath(settings.customLogos[id]);
+  }
+  return result;
+}
+
 function localized(ko, en) {
   return settings.language === "en" ? en : ko;
+}
+
+async function readVideoDurationSeconds(filePath) {
+  const win = new BrowserWindow({
+    show: false,
+    width: 1,
+    height: 1,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  });
+
+  try {
+    await win.loadURL("data:text/html;charset=utf-8,<html><body></body></html>");
+    const src = JSON.stringify(fileUrl(filePath));
+    const duration = await win.webContents.executeJavaScript(`
+      new Promise((resolve) => {
+        const video = document.createElement("video");
+        let done = false;
+        const finish = (value) => {
+          if (done) return;
+          done = true;
+          resolve(value);
+        };
+        video.preload = "metadata";
+        video.muted = true;
+        video.src = ${src};
+        video.onloadedmetadata = () => finish(Number.isFinite(video.duration) ? video.duration : null);
+        video.onerror = () => finish(null);
+        setTimeout(() => finish(null), 5000);
+      })
+    `);
+    return Number(duration);
+  } catch {
+    return NaN;
+  } finally {
+    if (!win.isDestroyed()) win.destroy();
+  }
+}
+
+async function validateCustomMedia(filePath) {
+  const extension = path.extname(filePath || "").toLowerCase();
+  if (!customMediaExtensions.has(extension)) {
+    return { ok: false, message: localized("지원하지 않는 파일 형식입니다.", "Unsupported file type.") };
+  }
+
+  const stat = fs.statSync(filePath);
+  if (extension === ".gif" && stat.size > maxGifBytes) {
+    return { ok: false, message: localized("GIF는 15MB 이하만 사용할 수 있습니다.", "GIF files must be 15MB or smaller.") };
+  }
+
+  if (videoExtensions.has(extension)) {
+    if (stat.size > maxVideoBytes) {
+      return { ok: false, message: localized("영상은 40MB 이하만 사용할 수 있습니다.", "Videos must be 40MB or smaller.") };
+    }
+    const duration = await readVideoDurationSeconds(filePath);
+    if (!Number.isFinite(duration) || duration <= 0) {
+      return { ok: false, message: localized("영상 길이를 확인할 수 없습니다.", "Could not read video duration.") };
+    }
+    if (duration > maxVideoDurationSeconds) {
+      return { ok: false, message: localized("영상은 8초 이하만 사용할 수 있습니다.", "Videos must be 8 seconds or shorter.") };
+    }
+  }
+
+  return { ok: true };
 }
 
 function saveSettings() {
@@ -304,6 +394,7 @@ function sendPetConfig(state) {
     id: state.def.id,
     visualId: visual.id,
     logoSrc: logoFor(visual.id),
+    mediaKind: mediaKindFor(visual.id),
     label: visual.label,
     badge: "",
     accent: visualAccentMap[visual.id] || state.def.accent || "#c87556",
@@ -531,6 +622,7 @@ function getConfig() {
     customPhrases: settings.customPhrases,
     petSettings: settings.petSettings || {},
     logoMap: logoMap(),
+    mediaKindMap: mediaKindMap(),
     enabledPets: settings.enabledPets,
     pets: allPetDefs(),
     actions: appActions
@@ -1621,13 +1713,20 @@ ipcMain.on("update-settings", (_event, patch) => {
 ipcMain.handle("choose-logo", async (_event, id) => {
   if (!id || !actionById(id)) return { ok: false };
   const result = await dialog.showOpenDialog(controlsWin || undefined, {
-    title: localized("로고 이미지 선택", "Choose logo image"),
+    title: localized("이미지/GIF/짧은 영상 선택", "Choose image, GIF, or short video"),
     properties: ["openFile"],
-    filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp", "gif", "svg"] }]
+    filters: [
+      { name: "Images, GIFs, short videos", extensions: ["png", "jpg", "jpeg", "webp", "gif", "svg", "mp4", "webm", "mov"] }
+    ]
   });
   if (result.canceled || !result.filePaths[0]) return { ok: false };
 
   const source = result.filePaths[0];
+  const validation = await validateCustomMedia(source);
+  if (!validation.ok) {
+    await dialog.showMessageBox(controlsWin || undefined, { type: "warning", message: validation.message });
+    return validation;
+  }
   const extension = path.extname(source) || ".png";
   const dir = path.join(app.getPath("userData"), "custom-logos");
   fs.mkdirSync(dir, { recursive: true });
@@ -1642,13 +1741,20 @@ ipcMain.handle("choose-logo", async (_event, id) => {
 
 ipcMain.handle("add-custom-pet", async () => {
   const result = await dialog.showOpenDialog(controlsWin || undefined, {
-    title: localized("내 사진으로 펫 추가", "Add custom pet image"),
+    title: localized("내 미디어로 펫 추가", "Add custom media pet"),
     properties: ["openFile"],
-    filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp", "gif", "svg"] }]
+    filters: [
+      { name: "Images, GIFs, short videos", extensions: ["png", "jpg", "jpeg", "webp", "gif", "svg", "mp4", "webm", "mov"] }
+    ]
   });
   if (result.canceled || !result.filePaths[0]) return { ok: false };
 
   const source = result.filePaths[0];
+  const validation = await validateCustomMedia(source);
+  if (!validation.ok) {
+    await dialog.showMessageBox(controlsWin || undefined, { type: "warning", message: validation.message });
+    return validation;
+  }
   const extension = path.extname(source) || ".png";
   const id = `custom-${Date.now()}`;
   const label = path.basename(source, extension).slice(0, 24) || localized("내 펫", "My pet");
@@ -1662,7 +1768,7 @@ ipcMain.handle("add-custom-pet", async () => {
     label,
     launch: "",
     accent: "#7c8cff",
-    personality: localized("사용자가 추가한 사진 펫", "Custom photo pet"),
+    personality: localized("사용자가 추가한 미디어 펫", "Custom media pet"),
     custom: true
   };
 
